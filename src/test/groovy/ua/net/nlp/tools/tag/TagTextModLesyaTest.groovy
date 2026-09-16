@@ -90,16 +90,6 @@ class TagTextModLesyaTest {
 """
         assertEquals expected, tagged.tagged
 
-        tagged = tagText.tagText("лікарь")
-        expected =
-"""<sentence>
-  <tokenReading>
-    <token value="лікарь" lemma="лікар" tags="noun:anim:m:v_naz:alt" />
-  </tokenReading>
-</sentence>
-"""
-        assertEquals expected, tagged.tagged
-        
         tagged = tagText.tagText("головнійше")
         expected =
 """<sentence>

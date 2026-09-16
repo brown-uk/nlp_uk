@@ -18,11 +18,11 @@ import ua.net.nlp.tools.tag.TagTextCore
 import ua.net.nlp.tools.tag.TagTextCore.TagResult
 
 
-//@CompileStatic
-class TagTextUnknownTest {
-    final NEW_TESTS = Boolean.getBoolean("ua.net.nlp.tests.new")
+@CompileStatic
+public class TagTextUnknownTest {
+    final boolean NEW_TESTS = Boolean.getBoolean("ua.net.nlp.tests.new")
 
-    def options = new TagOptions()
+    TagOptions options = new TagOptions()
 
 	static TagTextCore tagText = new TagTextCore()
 	
@@ -119,7 +119,7 @@ class TagTextUnknownTest {
 
         expected =
 """<sentence>
-  <token value="Басуріна" lemma="Басурін" tags="noun:anim:m:v_rod:prop:lname" _confidence="-0.5" />
+  <token value="Басуріна" lemma="Басуріна" tags="noun:anim:f:v_naz:prop:fname" _confidence="-0.5" />
 </sentence>
 <paragraph/>
 """

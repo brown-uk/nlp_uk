@@ -91,7 +91,7 @@ class ModZheleh {
             }
             
             // note - this change affects rules below
-            // Італїйцї
+            // Італїйцї, безнадїйний
             adjustedToken = cleanToken.replaceAll(/(?ui)([бвгґджзклмнпрстфхцчшщ])ї/, '$1і')
             tokenReadings = langTool.getLanguage().getTagger().tag([adjustedToken]).get(0)
             if( ! tokenReadings.isPosTagUnknown() ) {
