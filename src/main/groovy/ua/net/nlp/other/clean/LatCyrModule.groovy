@@ -17,7 +17,7 @@ class LatCyrModule {
         "Табло_ID",
         "Ф_irtka",
         "Схід_Side",
-        "Оsта_NNя",
+        "О_s_та_NN_я",
         "Depo_Дніпро",
         "Depo_Дніпро",
         "nUkra_ї_ner",
@@ -25,8 +25,29 @@ class LatCyrModule {
         "Доноp_UA",
         "Freе_дом",
         "Freе_Дом",
+        "FREE_ДОМ",
         "Piano_бой",
-        "UA_разом"
+        "UA_разом",
+        "Універ_Check",
+        "екс_Twitter",
+        "FREЕ_ДОМ",
+        "ДНІПРО_TV",
+        "Під_WALL",
+        "Право_Police",
+        "Коледж_Check",
+        "Mono_банк",
+        "ЧЕ_line",
+        "the_Бабель",
+        "The_Бабель",
+        "Ukra_ї_ner",
+        "Drum_тиатр",
+        "Г_v_ардія",
+        "Голос_UA",
+        "Волинь_Post",
+        "Save_ФОП",
+        "KRUT_Ь",
+        "Krut_ь",
+        "Lik_без"
         // ЧорнобильRenaissance
         // НашSoft
     ].collectEntries{ [(it.replace('_', '')): it.replace('_', '\uE117')]}
@@ -195,7 +216,11 @@ class LatCyrModule {
     @CompileStatic
     String fixToSplit(String text, int[] counts) {
 
-        text = text.replaceAll(/[а-яіїєґА-ЯІЇЄҐ'ʼ’a-zA-Z-]+/, { String it ->
+        text = text.replaceAll(/([а-яіїєґА-ЯІЇЄҐ])(Facebook|Twitter|Instagram|Telegram|YouTube|TikTok)/, '$1 $2')
+        text = text.replaceAll(/(Facebook|Twitter|Instagram|Telegram|YouTube|TikTok)([а-яіїєґА-ЯІЇЄҐ])/, '$1 $2')
+        text = text.replaceAll(/(\.(?:com|org|net|ua))([а-яіїєґА-ЯІЇЄҐ])/, '$1 $2')
+        
+        text = text.replaceAll(/[а-яіїєґА-ЯІЇЄҐ'ʼ’]+[a-zA-Z-]+|[a-zA-Z-]+[а-яіїєґА-ЯІЇЄҐ'ʼ’]+/, { String it ->
 
             // в нашійTwitter-трансляції
             def m = SMALL_UK_BIG_EN.matcher(it)
@@ -336,13 +361,19 @@ class LatCyrModule {
         t0 = t0.replaceAll(/(?U)\bСО2\b/, 'CO2')
         // degree Celcius with cyr
         t0 = t0.replaceAll(/(?U)\b[\u00B0\u00BA][СC]\b/, '\u00B0C')
-        // 70-oї
-        t0 = t0.replaceAll(/-oї/, '-ої')
-        // -iон
-        t0 = t0.replaceAll(/-iон/, '-іон')
-        // 70-pічний
-        t0 = t0.replaceAll(/-pіч/, '-річ')
 
+        t0 = t0.replaceAll(/(?U)\b(гепатит[а-яі]* )В\b/, '$1B')
+        t0 = t0.replaceAll(/(?U)\b(гепатит[а-яі]* )А\b/, '$1A')
+        t0 = t0.replaceAll(/(?U)\b(гепатит[а-яі]* )С\b/, '$1C')
+
+        // 70-oї
+        t0 = t0.replace(/-oї/, '-ої')
+        // -iон
+        t0 = t0.replace(/-iон/, '-іон')
+        // 70-pічний
+        t0 = t0.replace(/-pіч/, '-річ')
+        // ЧEline
+        t0 = t0.replace(/ЧEline/, 'ЧЕline')
 
         if( MIX_1.matcher(t0).find() ) {
             t0 = t0.replaceAll(/(?iu)([а-яіїєґ])(Fest|Train|Inform|SOS|Art|City|News|UA)/, '$1\uE117$2')
@@ -351,7 +382,7 @@ class LatCyrModule {
             t0 = t0.replaceAll(/(?U)\b([A-Z]{2,})([-\u2013]?)([а-яіїє]{1,3})/, '$1$2\uE117$3')
 
             // руZZкій
-            t0 = t0.replaceAll(/(?iu)(ру?)(zz?)(ь?к)/, '$1\uE117$2\uE117$3')
+            t0 = t0.replaceAll(/(?iu)(р[уy]?)(zz?)(ь?к)/, '$1\uE117$2\uE117$3')
             
             KNOWN_MIXES.each { String k, String v ->
                 t0 = t0.replace(k, v)

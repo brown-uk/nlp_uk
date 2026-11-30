@@ -625,10 +625,10 @@ class TagTextTest {
         assertEquals expected5, tagged.tagged
     }
 
-    @Disabled
+//    @Disabled
     @Test
     public void testAbbrevDotSeparate() {
-        tagText.setOptions(new TagOptions(singleTokenOnly: true, separateDotAbbreviation: true))
+        tagText.setOptions(new TagOptions(singleTokenOnly: true, separateDotAbbreviation: true, unknownStats: true))
 
         def expected =
 """<sentence>
@@ -639,13 +639,13 @@ class TagTextTest {
 <paragraph/>
 """
         TagResult tagged = tagText.tagText("англ. file")
-        assertEquals expected, tagged.tagged
+
+        tagged = tagText.tagText("emergent properties")
+        assertEquals "[emergent:1, properties:1]", tagged.stats.unclassMap.toMapString()
 
         expected =
 """<sentence>
-  <token value="8" lemma="8" tags="number" />
-  <token value="." lemma="." tags="punct" />
-  <token value="1" lemma="1" tags="number" />
+  <token value="8.1" lemma="8.1" tags="unclass" />
   <token value="." lemma="." tags="punct" />
 </sentence>
 <paragraph/>

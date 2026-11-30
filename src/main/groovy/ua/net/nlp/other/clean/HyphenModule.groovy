@@ -31,9 +31,10 @@ class HyphenModule {
     private String remove00ADHyphens(String text) {
         if( text.contains("\u00AD") ) {
             out.println "\tremoving soft hyphens: "
+            def text0 = Pattern.compile(/ \u00AD *$|^ *\u00AD/).matcher(text).replaceAll(' ')
             //            text = text.replaceAll(/[ \t]*\u00AD[ \t]*([а-яіїєґА-ЯІЇЄҐ'ʼ’-]+)([,;.!?])?/, '$1$2')
             //            text = text.replaceAll(/\u00AD(?!\n {10,}[А-ЯІЇЄҐ])(\n?[ \t]*)([а-яіїєґА-ЯІЇЄҐ'ʼ’-]+)([,;.!?])?/, '$2$3$1')
-            def text1 = SOFT_HYPHEN_PATTERN1.matcher(text).replaceAll('$1$3$4$2')
+            def text1 = SOFT_HYPHEN_PATTERN1.matcher(text0).replaceAll('$1$3$4$2')
             def text2 = SOFT_HYPHEN_PATTERN2.matcher(text1).replaceAll('$1-$2')
             text = SOFT_HYPHEN_PATTERN3.matcher(text2).replaceAll('$1$2')
             //            text = text.replaceAll(/(?i)([А-ЯІЇЄҐ:. ])\u00AD+([А-ЯІЇЄҐ'ʼ’ -])/, '$1$2')
@@ -103,11 +104,23 @@ class HyphenModule {
 
     @CompileStatic
     String fixDanglingHyphens(String text) {
-        text = text.replaceAll(/(?Ui)([0-9])\s*([\u2013\u2011-])\s+(річчя|ліття|ий|го|ому|им|ої|ій|ою|ї)\b/, '$1$2$3')
-        text = text.replaceAll(/(?Ui)([0-9])\s+([\u2013\u2011-])\s*(річчя|ліття|ий|го|ому|им|ої|ій|ою|ї)\b/, '$1$2$3')
+        text = text.replaceAll(/(?Ui)([0-9])\s*([\u2013\u2011-])\s+(річчя|ліття|річн[а-яіїє]+|ий|го|ому|им|ої|ій|ою|ї)\b/, '$1$2$3')
+        text = text.replaceAll(/(?Ui)([0-9])\s+([\u2013\u2011-])\s*(річчя|ліття|річн[а-яіїє]+|ий|го|ому|им|ої|ій|ою|ї)\b/, '$1$2$3')
         text = text.replaceAll(/(?U)\b([дД])\s+([\u2013\u2011-])\s+(р)\b/, '$1$2$3')
         text = text.replaceAll(/(?Ui)\b(будь)\s+([\u2013\u2011-])\h*(що)\h*([\u2013\u2011-])\h*(будь)\b/, '$1$2$3$4$5')
         text = text.replaceAll(/(?Ui)\b(будь)\s+([\u2013\u2011-])\h*(як(ий|им|ого|ому|ім|а|ої|ій|у|е|і|их|им|ими)?|що|чого|чому|чим|чім)\b/, '$1$2$3')
+
+        text = text.replaceAll(/([а-яіїєґА-ЯІЇЄҐ-]+)\h*-\h*([сц]ьк(ий|ого|ому|им|ім|е|а|ої|ою|ій|і|их|им|ими|іх))/, { List<String> it ->
+//            cntWithHyphen += 1
+            if( ! it[0].contains(' ') && ltModule.knownWord(it[0]) ) {
+                return it[0]
+            }
+            
+            def newWord = it[1] + it[2]
+            return ltModule.knownWord(newWord) && ! ltModule.knownWord(it[2])
+                ? newWord
+                : it[0]
+        })
 
         def m = text =~ /[а-яіїєґА-ЯІЇЄҐ][-\u2013\u2011][ \t]*\n/
         if( m ) {
@@ -186,6 +199,9 @@ class HyphenModule {
     
     @CompileStatic
     String separateLeadingHyphens(String text) {
+        
+        text = text.replaceAll(/elegram( - ?|- )канал/, 'elegram-канал')
+        
         text = LEADING_HYPHEN_PATTERN1.matcher(text).replaceAll('$1 $2')
         
         def converted = 0

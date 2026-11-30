@@ -57,10 +57,41 @@ class CleanTextTest {
 
 
     @Test
+    public void testLongWords() {
+        def longWord = "дужедовгесловощонемаєіснуватидужедовгесловощонемаєіснувати"
+        assertEquals longWord, clean(longWord)
+        assertEquals "WARNING: found words longer than 36: 1 of 1 lines: ${longWord.substring(0,36)}".toString(), outputStream.toString().trim()
+
+        outputStream.reset()
+        
+        longWord = "ффффффффффффффффффффффффффффффффффффффффффффффффффффффффф"
+        assertEquals longWord, clean(longWord)
+        assertEquals "", outputStream.toString().trim()
+    }
+    
+    
+    @Test
+    public void testDetectEmptyLines() {
+        def longWord = "дуже довге речення розбите на порожні рядки\n\n".repeat(10)
+        assertEquals longWord, clean(longWord)
+        assertEquals "WARNING: Suspect empty lines inside the sentence (8 lines): рожні рядки\\n\\nдуже довге".toString(), outputStream.toString().trim()
+
+        outputStream.reset()
+        
+        longWord = "поезія\n\nігноруємо\n\nречення\n\nрозбите\n\nна\n\nпорожні\n\nрядки"
+        assertEquals longWord, clean(longWord)
+        assertEquals "", outputStream.toString().trim()
+    }
+    
+    
+    @Test
     public void testTypos() {
         assertEquals "нагородження", clean("нагородженння")
         // don't touch
         assertEquals "Польттті", clean("Польттті")
+
+        assertEquals "він не знав", clean("він ие знав")
+        assertEquals "ие ие ие", clean("ие ие ие")
     }
     
     @Test
@@ -116,6 +147,10 @@ class CleanTextTest {
     @Test
     public void testApostrophe() {
         assertEquals "зв'язаний", clean("зв 'язаний")
+        assertEquals "пам'ятав", clean("пам ятав")
+        assertEquals "під'їдь", clean("під їдь")
+        assertEquals "з їжі", clean("з їжі")
+        assertEquals "А нам як?", clean("А нам як?")
     }
     
         

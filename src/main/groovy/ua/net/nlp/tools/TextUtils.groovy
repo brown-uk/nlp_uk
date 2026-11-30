@@ -14,11 +14,9 @@ import java.util.function.Consumer
 import java.util.function.Function
 import java.util.regex.Pattern
 import java.util.stream.Stream
-import org.apache.commons.io.IOUtils
+
 import groovy.transform.Canonical
 import groovy.transform.CompileStatic
-import picocli.CommandLine.Option
-import ua.net.nlp.tools.tag.TagOptions
 
 
 @CompileStatic

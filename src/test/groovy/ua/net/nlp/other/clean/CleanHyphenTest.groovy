@@ -131,8 +131,13 @@ class CleanHyphenTest {
         assertEquals "будь-яким", clean("будь -яким")
         assertEquals "будь-що-будь", clean("будь - що - будь")
 
+        assertEquals "19-річного", clean("19 -річного")
+        
         // skip
-        assertEquals("Слова на -овець", clean("Слова на -овець"))
+        outputStream.reset()
+        def txt = "Слова на -овець, на -евець, на -вення, на -ження, на -чення, на -тення"
+        assertEquals(txt, clean(txt))
+        assertEquals "", outputStream.toString()
     }
 
     @Disabled
@@ -142,15 +147,42 @@ class CleanHyphenTest {
         //FP
         assertEquals "теле- і радіопрограм", clean("теле- і радіопрограм")
     }
-
+    
     @Test
+    public void testHyphenWarning() {
+        def str = "За-вадського"
+
+        def byteStream = new ByteArrayOutputStream()
+        cleanText.out.out = new PrintStream(byteStream)
+
+        cleanText.cleanText(str, null, null, cleanText.out)
+        
+        assertEquals "WARNING: found words potentially broken with hyphen: 1 of 1 lines: За-вадського", byteStream.toString().trim()
+
+        str = "ба жання\n їжа чення\n бра лись\n гній ности\n щіль ності\n бара ків\n"
+        
+        byteStream.reset()
+        cleanText.cleanText(str, null, null, cleanText.out)
+        
+        assertEquals "WARNING: found words potentially broken with space: 6 of 6 lines: ба жання\\n їжа ченн", byteStream.toString().trim()
+    }
+
+
+        @Test
     public void testHyphenWithSpace2() {
         assertEquals "150-річчя", clean("150- річчя")
         assertEquals "150-річчя", clean("150 \n- річчя")
         assertEquals "5-го  листопада", clean("5  -го  листопада")
         assertEquals "д-р", clean("д - р")
+        assertEquals "українського", clean("україн - ського")
+        assertEquals "Горлівського", clean("Горлів-ського")
+        assertEquals "шампанське", clean("шампан-ське")
+
+        assertEquals "Telegram-канал", clean("Telegram - канал")
+        
         // skip
         assertEquals "від - роб", clean("від - роб")
+        assertEquals "1036 – Новгород", clean("1036 – Новгород")
     }
 
     
@@ -162,5 +194,6 @@ class CleanHyphenTest {
         result = clean("для~мене")
         assertEquals "для мене", result
     }
+
 
 }

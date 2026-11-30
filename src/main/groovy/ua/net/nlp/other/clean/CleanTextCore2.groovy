@@ -67,7 +67,8 @@ class CleanTextCore2 {
         t01 = apostropheModule.fixWeirdApostrophes(t01)
 
         t01 = apostropheModule.fixSpacedApostrophes(t01)
-        
+        t01 = apostropheModule.fixBlankedApostrophes(t01)
+            
         def t10 = hyphenModule.removeSoftHyphens(t01)
 //t01 = null // ml
         
@@ -127,20 +128,46 @@ class CleanTextCore2 {
         }
 
         def longWord = Pattern.compile("[а-яіїєґА-ЯІЇЄҐ'\u2019\u02BC]{36}")
-        def longWordLines = t10.lines().filter{ s -> longWord.matcher(s).find() }.toList()
+        def longWordExc = Pattern.compile(/(?iu)([а-яієїґ])\1{10,}/)
+        def longWordLines = t10.lines().filter{ s -> longWord.matcher(s).find()
+                && ! longWordExc.matcher(s).find()       // something like ффффффффффффффффффффф
+        }.toList()
         if( longWordLines.size() ) {
             def m = longWord.matcher(t10)
             m.find()
             def sample = m.group(0)
-            out.println "\tWARNING: found words longer than 36: ${longWordLines.size()} lines: $sample"
+            def totalLines = t10.lines().count()
+            out.println "\tWARNING: found words longer than 36: ${longWordLines.size()} of ${totalLines} lines: $sample"
         }
 
-        def wordBroken = Pattern.compile(/[\h-]([вжтч]ання|[вжчт]ення|лись|н?ість|нів|н?ня|ної|ност[іи]|вської|обов(?!['\u2019\u02BC])|ств[оа]|ськ(а|ий|им|ого|ому|ої)|ться|[ює]ть|[єю]ться|ючи)\b/, Pattern.UNICODE_CHARACTER_CLASS)
+        def totalLines = t10.lines().count()
+        
+        def wordBroken = Pattern.compile(/\h([вжтч]ання|[вжчт]ення|лись|н?ість|[кн]ів|н?ня|ної|ност[іи]|вської|обов(?!['\u2019\u02BC])|ств[оа]|ськ(а|ий|им|ого|ому|ої)|ться|[ює]ть|[єю]ться|ючи)\b/, Pattern.UNICODE_CHARACTER_CLASS)
         def wordBrokenCnt = t10.lines().filter{ s -> wordBroken.matcher(s).find() }.count()
         if( wordBrokenCnt > 5 ) {
             def m = wordBroken.matcher(t10)
             m.find()
-            out.println "\tWARNING: found words potentially broken: $wordBrokenCnt lines: ${getContext(m, t10)}"
+            out.println "\tWARNING: found words potentially broken with space: $wordBrokenCnt of ${totalLines} lines: ${getContext(m, t10)}"
+        }
+        
+        def lastBroken = ""
+        Pattern wordPattern = ~/[а-яіїєґА-ЯІЇЄҐ][а-яіїєґА-ЯІЇЄҐ'\u2019\u02BC]+-[а-яіїєґА-ЯІЇЄҐ][а-яіїєґА-ЯІЇЄҐ'\u2019\u02BC]+/
+        wordBrokenCnt = t10.lines().filter{ s -> 
+            def words = wordPattern.matcher(s)
+            words.findAll{ String w -> 
+                if( ! ltModule.knownWord(w)
+                        && ltModule.knownWord(w.replaceAll(/-/, '')) ) {
+                    lastBroken = w
+                    return true
+                } 
+                else {
+                    return false
+                }
+            }.size() > 0
+        }.count()
+
+        if( wordBrokenCnt ) {
+            out.println "\tWARNING: found words potentially broken with hyphen: $wordBrokenCnt of $totalLines lines: ${lastBroken}"
         }
 
         t10
@@ -155,7 +182,10 @@ class CleanTextCore2 {
             ltModule.knownWord(fix) ? fix : all
         })
 
-        
+        text = text.replaceAll(/([А-ЯІЇЄҐа-яїієґ']+) ие ([А-ЯІЇЄҐа-яїієґ']{2,})/, { all, w1, w2 ->
+            ltModule.knownWord(w1) && ltModule.knownWord(w2) ? "$w1 не $w2" : all
+        })
+
         text = text.replace(/дербюджет/, 'держбюджет')
         text = text.replace(/фінасуванн/, /фінансуванн/)
         text = text.replace(/адмінстрац/, /адміністрац/)
@@ -173,6 +203,7 @@ class CleanTextCore2 {
         text = text.replace(/зазанач/, 'зазнач')
         text = text.replace(/йдетьсяу/, 'йдеться у')
 
+        
     //TODO: будьласка
     }
 
@@ -276,14 +307,7 @@ class CleanTextCore2 {
     @CompileStatic
     boolean checkEmptyLines(String text) {
         if( text.count("\n\n") > 5 ) {
-            //def t0 = CharBuffer.wrap(text, 0, 100*1024)
             def t0 = text.take(100*1024)
-            
-//            def nonEmptyLines = text.getLines().findAll { it =~ /[^\s]/ }
-//            if( nonEmptyLines.count { it.length() > 120 } > 5 ) {
-//                _println "\tVery long lines found, probably unwrapped paragraphs..."
-//                return true
-//            }
 
             // headers often have titles without period
             
@@ -292,20 +316,21 @@ class CleanTextCore2 {
                 lines = lines[2..<lines.size()]
             }
             
-            def t1 = lines.join("\n")
-//            def matcher = text =~ /(?ius)[а-яїієґ0-9,—–-]\s*\n\n[а-яіїєґ0-9]/
-            def matcher = t1 =~ /(?us)[а-яїієґА-ЯІЇЄҐ,:—–-]\s*\n\n[а-яіїєґ]/
-            if( matcher ) {
-                def context = getContext(matcher, t1)
-                out.println "\tWARNING: Suspect empty lines inside the sentence: $context"
-                return true
-            }
+            def t1 = String.join("\n", lines)
+//            def matcher = t1 =~ /(?us)[а-яїієґА-ЯІЇЄҐ,—–-]\s*\n\n[а-яіїєґ]/
+            def matcher = t1 =~ /(?us)[а-яїієґ,—–-]\s*\n\n[а-яіїєґ]/
+            if( matcher.size() > 2 ) {
+                
+                boolean poetry = lines.size() > 10 && ! lines.find{ it.length() > 40 }
 
-//            def nonEmptyLineCnt = nonEmptyLines.size()
-//            if( matcher.size() > nonEmptyLineCnt / 7 ) {
-//                _println "\tWARNING: Suspect empty lines between sentences: ${matcher.size()}, total non-empty: $nonEmptyLineCnt"
-//                return true
-//            }
+                if( ! poetry ) {
+                    matcher.reset()
+                    matcher.find()
+                    def context = getContext(matcher, t1)
+                    out.println "\tWARNING: Suspect empty lines inside the sentence (${matcher.size()} lines): $context"
+                    return true
+                }
+            }
         }
         return true
     }

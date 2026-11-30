@@ -43,6 +43,13 @@ class LtModule {
     }
     
     @CompileStatic
+    public Set<String> getTagSet(String word) {
+        return tagWord(word)
+            .findAll{ t1 -> t1.getPOSTag() }
+            .collect{ t1 -> t1.getPOSTag().replaceFirst(/(.*?):.*/, '$1') } as Set
+    }
+    
+    @CompileStatic
     boolean knownWord(String word) {
         try {
             return knownWordUk(word)

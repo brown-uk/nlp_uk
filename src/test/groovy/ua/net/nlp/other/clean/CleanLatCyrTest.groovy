@@ -45,6 +45,16 @@ class CleanLatCyrTest {
         assertEquals "XVII", clean("XVП")
         assertEquals "XVIII", clean("XVШ")
     }
+    
+    @Disabled // only in dissertations and hard to create a good rule
+    @Test
+    public void testSForSpace() {
+        assertEquals "наших друзів", clean("нашихsдрузів")
+        // between latin and cyrillic
+        assertEquals "наших друзів", clean("нашиxscестер")
+
+        assertEquals "будь-якого", clean("будь-sякого")
+    }
 
     @Test
     public void testLatCyrcMix() {
@@ -62,11 +72,14 @@ class CleanLatCyrTest {
         
         assertEquals "нашій Twitter", clean("нашійTwitter")
 
+        assertEquals "у Facebook", clean("уFacebook")
+        assertEquals "i.net повідомляє", clean("i.netповідомляє")
+        
         assertEquals "ДонорUA", clean("ДонорUA")
         
         // do not touch
         assertEquals "Renault Kangoo", clean("Renault Kangoo")
-        assertEquals "FREЕДОМ", clean("FREЕДОМ")
+        assertEquals "FREEДОМ", clean("FREEДОМ")
         // Mo - Latin
         assertEquals "Moстиск", clean("Moстиск")
         // pe - Latin

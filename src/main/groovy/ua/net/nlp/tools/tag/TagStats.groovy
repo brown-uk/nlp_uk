@@ -45,20 +45,24 @@ class TagStats {
     public Map<String, Integer> disambigMap = [:].withDefault { 0 }
     
     synchronized void add(TagStats stats) {
-        stats.homonymFreqMap.each { k,v -> homonymFreqMap[k] += v }
+        stats.homonymFreqMap.each { k,v -> add(homonymFreqMap, k, v) }
         stats.homonymTokenMap.each { k,v -> homonymTokenMap[k].addAll(v) }
-        stats.unknownMap.each { k,v -> unknownMap[k] += v }
-        stats.unclassMap.each { k,v -> unclassMap[k] += v }
-        stats.knownMap.each { k,v -> knownMap[k] += v }
-        stats.frequencyMap.each { k,v -> frequencyMap[k] += v }
-        stats.lemmaFrequencyMap.each { k,v -> lemmaFrequencyMap[k] += v }
-        stats.lemmaFrequencyPostagsMap.each { k,v -> lemmaFrequencyPostagsMap[k] += v }
+        stats.unknownMap.each { k,v -> add(unknownMap, k, v) }
+        stats.unclassMap.each { k,v -> add(unclassMap, k, v) }
+        stats.knownMap.each { k,v -> add(knownMap, k, v) }
+        stats.frequencyMap.each { k,v -> add(frequencyMap, k, v) }
+        stats.lemmaFrequencyMap.each { k,v -> add(lemmaFrequencyMap, k, v) }
+        stats.lemmaFrequencyPostagsMap.each { k,v -> lemmaFrequencyPostagsMap[k].addAll(v) }
         lemmaAmbigs.addAll(stats.lemmaAmbigs)
         knownCnt += stats.knownCnt
         
-        stats.disambigMap.each { k,v -> disambigMap[k] += v }
+        stats.disambigMap.each { k,v -> add(disambigMap, k, v) }
     }
 
+    static <K> void add(Map<K,Integer> map, K key, Integer value) {
+        map.put(key, map.get(key) + value)
+    }
+    
     @CompileStatic
     def collectUnknown(List<TaggedSentence> analyzedSentences) {
         for (TaggedSentence sent: analyzedSentences) {
@@ -66,15 +70,21 @@ class TagStats {
                 TaggedToken tk = ttr.tokens[0]
                 if( tk.tags == 'unknown' ) {
                     if( goodForStats(tk.value) ) {
-                        unknownMap[tk.value] += 1
+                        add(unknownMap, tk.value, 1)
                     }
                 }
                 else if( tk.tags == 'unclass' ) {
-                    unclassMap[tk.value] += 1
+                    try { 
+                        add(unclassMap, tk.value, 1)
+                    }
+                    catch (Exception e) {
+                        System.err.println("Failed on token: $tk\nSent: ${sent.tokens}")
+                        throw e
+                    }
                 }
                 else if( tk.value =~ CYR_LETTER ) {
                     knownCnt++
-                    knownMap[tk.value] += 1
+                    add(knownMap, tk.value, 1)
                 }
             }
         }
@@ -119,7 +129,7 @@ class TagStats {
                     continue
 
                 def key = tokenReadings.join("|")
-                homonymFreqMap[key] += 1
+                add(homonymFreqMap, key, 1)
                 homonymTokenMap[key] << readings.getCleanToken()
             }
         }
@@ -138,7 +148,7 @@ class TagStats {
                     if( tokenReadings.getReadings().find{ it.lemma =~ /^[А-ЯІЇЄҐ]/ } == null ) {
                       tkn = tkn.toLowerCase()
                     }
-                    frequencyMap[tkn] += 1
+                    add(frequencyMap, tkn, 1)
                 }
             }
         }
@@ -156,7 +166,7 @@ class TagStats {
                     .groupBy{ it.getLemma() }
                 
                 lemmas.each { String k, List<AnalyzedToken> v ->
-                    lemmaFrequencyMap[ k ] += 1
+                    add(lemmaFrequencyMap, k, 1)
                     if( lemmas.size() > 1 ) {
                         lemmaAmbigs << k
                     }

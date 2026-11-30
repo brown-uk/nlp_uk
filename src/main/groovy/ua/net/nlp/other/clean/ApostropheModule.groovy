@@ -1,5 +1,7 @@
 package ua.net.nlp.other.clean
 
+import org.apache.commons.lang3.RegExUtils
+
 import groovy.transform.CompileStatic
 import groovy.transform.PackageScope
 
@@ -25,6 +27,29 @@ class ApostropheModule {
         t01 = t01.replaceAll(/([а-яїієґА-ЯІЇЄҐ]+) (['\u2019\u02BC][яєюїЯЄЮЇ][а-яіїєґА-ЯІЇЄҐ]+)/, { all, w1, w2 ->
             String fix = "${w1}${w2}"
             ltModule.knownWord(fix) ? fix : all
+        })
+
+        return t01
+    }
+
+    String fixBlankedApostrophes(String t01) {
+        t01 = t01.replaceAll(/(?iu)([а-яїієґ]+[бвгґдзкмнпрстфхш]) ([яєюї][а-яіїєґ-]+)/, { all, w1, w2 ->
+            // "під їдь" but "not з їжі"
+            def w1tags = ltModule.getTagSet(w1)
+            def w2tags = ltModule.getTagSet(w2)
+            
+            // force prep + verb, but skip otherwise if both words known 
+            if( w1tags.contains('prep') 
+                    && w2tags == ['verb'] as Set ) {
+            }
+            else {
+                if( w1tags && w2tags ) {
+                    return all
+                }
+            }
+
+            String fix = "${w1}'${w2}"
+            return ltModule.knownWord(fix) ? fix : all
         })
 
         return t01
