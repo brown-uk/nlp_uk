@@ -5,7 +5,7 @@ This is a project to demonstrate NLP API from LanguageTool for Ukrainian languag
 Це — проект демонстрації API для обробляння природної мови в LanguageTool для української мови.
 
 Використовує мову [groovy](http://www.groovy-lang.org/), засоби для токенізації та тегування також мають скрипти-обгортки для python3 та java.
-Рекомендована версія groovy - 4.0.22 або новіше.
+Рекомендована версія groovy - 5.1.3 або новіше.
 
 Для запуску скриптів потрібно встановити мову [groovy](http://www.groovy-lang.org/) 
 
@@ -16,6 +16,11 @@ This is a project to demonstrate NLP API from LanguageTool for Ukrainian languag
 Основні скрити аналізу текстів знаходяться в каталозі [src/main/groovy/ua/net/nlp/tools](src/main/groovy/ua/net/nlp/tools)
 
 Тегувальник підтримує розмітку UD (Universal Dependencies).
+
+## Заувага
+
+На жаль наразі знімки атрефактів LanguageTool не публікуються на https://repo.languagetool.org/artifactory/languagetool-os-snapshot/
+тож для роботи (останніх версій) скриптів потрібно стягнути сирці LanguageTool та встановити модулі languagetool-core, languagetool-uk та languagetool-ru 
 
 ## Використання
 
@@ -50,14 +55,6 @@ Windows:<br/>
 
 Буде створено файл <мій-файл.tagged.xml>. Прапорець "-su" генерує файл невідомих слів.
 
-## Робота офлайн (без доступу до інтернету)
-
-Локально:
-`./gradlew copyRuntimeLibs`
-це стягне потрібні залежності у build/lib
-потім скопіювати все на потрібну систему і запускати:
-`./gradlew --offline tagText -PlocalLib -Pargs="-g <file.txt>"`
-
 ## Використовувані програмні засоби
 
 Для аналізу текстів використовується український модуль [LanguageTool](https://languagetool.org)
@@ -69,4 +66,4 @@ Windows:<br/>
 
 Проект LanguageTool API NLP UK розповсюджується за умов ліцензії [GPL версії 3](https://www.gnu.org/licenses/gpl.html)
 
-Copyright (c) 2022 Андрій Рисін (arysin@gmail.com)
+Copyright (c) 2022-2026 Андрій Рисін (arysin@gmail.com)

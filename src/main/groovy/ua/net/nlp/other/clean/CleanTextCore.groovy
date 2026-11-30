@@ -205,7 +205,7 @@ class CleanTextCore {
 
     void processFiles(List<File> files, File baseDir, String outFilename, String outDirName) {
         
-        def stream = options.parallel ? files.parallelStream() : files.stream()
+        def stream = options.parallel ? files.toSorted{ f -> -f.length() }.parallelStream() : files.stream()
 
         if( options.parallel ) {
             println "Processing ${files.size()} files in parallel"
