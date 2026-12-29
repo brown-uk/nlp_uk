@@ -768,6 +768,9 @@ class TagTextCore {
         
         List<Future> futures = []
         
+        // speedup: process larger files first, to avoid long tail of large files
+        inputFiles = inputFiles.toSorted { - new File(it).length() }
+        
         inputFiles.forEach{ filename ->
             options.output = ""
             options.input = filename
@@ -775,14 +778,11 @@ class TagTextCore {
             IOFiles files = TextUtils.prepareInputOutput(options)
             
             def future = executors.submit({
-//                println ":: submitted $filename - $files"
                 nlpUk.process(files)
-//                println ":: processed $filename - $files"
             } as Runnable)
             futures << future
         }
         
-//        println ":: got ${futures.size()} futures"
         futures.each{ it.get() }
         
         executors.shutdown()
